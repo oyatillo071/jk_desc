@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="charter">
+  <title>O‘zbekiston Respublikasi Jinoyat huquqi (Umumiy qism) — Jinoiy javobgarlik arxitekturasi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Charter style tokens */
+      --background: #f7f4ec;
+      --surface-container-low: #fffdf8;
+      --surface-container: #ece5d4;
+      --surface-container-high: #e3dac4;
+
+      --on-surface: #1c1f26;
+      --on-surface-variant: #4f5360;
+
+      --outline: #b08d57;
+      --outline-variant: #d9cfb8;
+
+      --primary: #14213d;
+      --on-primary: #f7f4ec;
+      --primary-container: #e3e6ee;
+      --on-primary-container: #14213d;
+      --secondary: #2d5a4a;
+      --tertiary: #765827;
+      --error: #9b2c2c;
+      --on-error: #f7f4ec;
+
+      --data-1: #14213d;
+      --data-2: #8a6a35;
+      --data-3: #2d5a4a;
+      --data-4: #5b7aa0;
+      --data-context: #c2bba9;
+
+      --font-headline: 'Libre Caslon Text', serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Inter', sans-serif;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.125rem;
+      --rounded-full: 0.125rem;
+
+      --brass-rule: 2px solid var(--outline);
+      --hairline: 1px solid var(--outline-variant);
+      --leaf-underline: 0 1px 0 var(--outline-variant);
+
+      /* 2. Shared foundation tokens */
+      --positive: #2d5a4a;
+      --warning: #8a6a35;
+      --focus: #14213d;
+      --title-brass: color-mix(in srgb, var(--outline) 75%, var(--on-primary));
+      --title-lede: color-mix(in srgb, var(--on-primary) 80%, var(--primary));
+      --error-soft: color-mix(in srgb, var(--error) 10%, var(--surface-container-low));
+      --positive-soft: color-mix(in srgb, var(--positive) 10%, var(--surface-container-low));
+
+      /* Narrative type scale */
+      --display-size: clamp(2.25rem, 1.4rem + 3.2vw, 3.75rem);
+      --headline-size: clamp(1.625rem, 1.2rem + 1.8vw, 2.35rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.55vw, 1.45rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Title Band (Charter Treatment 1 & 2) */
+    .title-band {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-2xl) var(--space-lg) var(--space-xl);
+      border-bottom: 3px solid var(--outline);
+    }
+
+    .title-band-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--title-brass);
+      margin: 0 0 var(--space-md) 0;
+    }
+
+    .title-band h1 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--display-size);
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      color: var(--on-primary);
+      margin: 0;
+      padding-bottom: var(--space-lg);
+      border-bottom: 1px solid var(--outline);
+      max-width: 24ch;
+    }
+
+    .title-band h1 .brass-em {
+      color: var(--title-brass);
+      font-style: italic;
+    }
+
+    .title-band .lede {
+      font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+      line-height: 1.55;
+      color: var(--title-lede);
+      max-width: 66ch;
+      margin: var(--space-lg) 0 0 0;
+    }
+
+    /* Page layout: flush-left asymmetric grid */
+    .page-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+    }
+
+    .page-container * { min-width: 0; }
+
+    /* Contents Navigation Strip */
+    .chapter-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm) var(--space-lg);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-xl);
+    }
+
+    .chapter-nav a {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      padding: var(--space-sm) 0;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      border-bottom: 2px solid transparent;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .chapter-nav a:hover,
+    .chapter-nav a:focus-visible {
+      color: var(--primary);
+      border-bottom-color: var(--outline);
+    }
+
+    /* Key Figures Row (Charter Treatment 3 & 4) */
+    .figures-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-2xl);
+    }
+
+    .figure-card {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .figure-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .figure-value {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .figure-delta {
+      font-size: 0.875rem;
+      color: var(--tertiary);
+      font-weight: 600;
+      margin: var(--space-xs) 0 0 0;
+    }
+
+    /* Section Architecture (Charter Treatment 5) */
+    .narrative-section {
+      margin-bottom: var(--space-3xl);
+    }
+
+    .section-head {
+      border-top: var(--brass-rule);
+      padding-top: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+
+    .section-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--tertiary);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .section-head h2 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--headline-size);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      color: var(--on-surface);
+      margin: 0;
+      max-width: 34ch;
+    }
+
+    /* Asymmetric 2-column editorial grid */
+    .editorial-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .editorial-grid.reversed {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    }
+
+    .prose-col p {
+      margin: 0 0 var(--space-md) 0;
+      max-width: 65ch;
+      color: var(--on-surface);
+    }
+
+    .prose-col p:last-child {
+      margin-bottom: 0;
+    }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin: var(--space-lg) 0 var(--space-sm) 0;
+    }
+
+    .subhead:first-child {
+      margin-top: 0;
+    }
+
+    .aside-notes {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+    }
+
+    .aside-notes h3 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.0625rem;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--primary);
+    }
+
+    .aside-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .aside-list li {
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+    }
+
+    .aside-list li:first-child {
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .aside-list strong {
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    /* Tag stamp */
+    .stamp-tag {
+      display: inline-block;
+      border: 1px solid var(--outline);
+      background-color: transparent;
+      color: var(--tertiary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.15rem 0.45rem;
+      border-radius: var(--rounded);
+      margin-bottom: var(--space-xs);
+    }
+
+    .stamp-tag.green {
+      border-color: var(--secondary);
+      color: var(--secondary);
+    }
+
+    .stamp-tag.error {
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    /* Interactive Panel Shell */
+    .interactive-panel {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      margin-top: var(--space-lg);
+      container-type: inline-size;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .panel-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .panel-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+
+    /* Form controls & buttons */
+    .controls-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+      margin-bottom: var(--space-md);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .charter-select {
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      padding: 0.6rem 2.2rem 0.6rem 0.75rem;
+      min-height: 44px;
+      font-size: 0.9375rem;
+      line-height: 1.3;
+      cursor: pointer;
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .charter-select:hover {
+      border-color: var(--outline);
+    }
+
+    .charter-select:focus-visible {
+      border-color: var(--primary);
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: 0.6rem 1.1rem;
+      min-height: 44px;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary:hover {
+      background-color: color-mix(in srgb, var(--primary) 85%, var(--on-surface));
+    }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: 0.6rem 1.1rem;
+      min-height: 44px;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--primary-container);
+    }
+
+    .btn-secondary[aria-pressed="true"],
+    .tab-btn[aria-pressed="true"] {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Ruling output box */
+    .ruling-output {
+      border-left: 3px solid var(--primary);
+      background-color: var(--background);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded);
+    }
+
+    .ruling-output.is-valid {
+      border-left-color: var(--secondary);
+      background-color: var(--positive-soft);
+    }
+
+    .ruling-output.is-invalid {
+      border-left-color: var(--error);
+      background-color: var(--error-soft);
+    }
+
+    .ruling-headline {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.0625rem;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+
+    .ruling-body {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Principles Matrix */
+    .principles-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .principle-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .principle-btn {
+      width: 100%;
+      text-align: left;
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 48px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .principle-btn:hover {
+      background-color: var(--surface-container);
+    }
+
+    .principle-btn[aria-pressed="true"] {
+      background-color: var(--primary-container);
+      border-color: var(--primary);
+      border-left: 3px solid var(--primary);
+    }
+
+    .principle-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--tertiary);
+      font-variant-numeric: tabular-nums;
+      min-width: 2.2rem;
+    }
+
+    .principle-name {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      flex: 1;
+    }
+
+    .principle-detail-card {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+    }
+
+    .principle-detail-card h3 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: 1.5rem;
+      margin: var(--space-xs) 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+
+    .principle-latin {
+      font-family: var(--font-headline);
+      font-style: italic;
+      color: var(--tertiary);
+      margin: 0 0 var(--space-md) 0;
+    }
+
+    .detail-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+
+    /* Tables (Charter natural habitat) */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: var(--space-md);
+    }
+
+    .charter-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+      background-color: var(--surface-container-low);
+    }
+
+    .charter-table th {
+      background-color: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--on-surface);
+      text-align: left;
+      padding: 0.75rem var(--space-md);
+      border-top: var(--brass-rule);
+      border-bottom: 1px solid var(--outline);
+    }
+
+    .charter-table th.num,
+    .charter-table td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    .charter-table td {
+      padding: 0.85rem var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+
+    .charter-table tbody tr:hover {
+      background-color: var(--background);
+    }
+
+    .charter-table tfoot td {
+      border-top: var(--brass-rule);
+      font-weight: 600;
+      background-color: var(--surface-container);
+    }
+
+    /* Classification Chart (SVG) */
+    .chart-box {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      padding: var(--space-lg);
+      margin-top: var(--space-lg);
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* 4-Pillar Jinoyat Tarkibi Inspector */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .pillar-card {
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-top: 3px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      min-height: 110px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .pillar-card:hover {
+      background-color: var(--surface-container);
+    }
+
+    .pillar-card[aria-pressed="true"] {
+      background-color: var(--primary-container);
+      border-color: var(--primary);
+      border-top-color: var(--primary);
+    }
+
+    .pillar-card.is-broken {
+      background-color: var(--error-soft);
+      border-color: var(--error);
+      border-top-color: var(--error);
+    }
+
+    .pillar-code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+
+    .pillar-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.0625rem;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+    }
+
+    .pillar-status {
+      font-size: 0.8125rem;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    .pillar-card.is-broken .pillar-status {
+      color: var(--error);
+    }
+
+    .tarkib-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .check-stack {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border: var(--hairline);
+      background-color: var(--background);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .check-item input[type="checkbox"] {
+      margin-top: 0.25rem;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Stages Timeline */
+    .stages-track {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin: var(--space-md) 0;
+    }
+
+    .stage-node {
+      border: 1px solid var(--outline-variant);
+      border-top: 3px solid var(--outline);
+      background-color: var(--background);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      text-align: left;
+      cursor: pointer;
+      min-height: 118px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+    }
+
+    .stage-node:hover {
+      background-color: var(--surface-container);
+    }
+
+    .stage-node[aria-pressed="true"] {
+      background-color: var(--primary-container);
+      border-color: var(--primary);
+      border-top-color: var(--primary);
+    }
+
+    .stage-node.is-excluded {
+      opacity: 0.52;
+      border-top-color: var(--data-context);
+      background-color: var(--surface-container);
+    }
+
+    .stage-badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .stage-badge.punishable { color: var(--error); }
+    .stage-badge.exempt { color: var(--secondary); }
+    .stage-badge.na { color: var(--on-surface-variant); }
+
+    /* Kazus Case Analyzer */
+    .kazus-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .kazus-options {
+      display: grid;
+      gap: var(--space-sm);
+      margin: var(--space-md) 0;
+    }
+
+    .kazus-opt-btn {
+      width: 100%;
+      text-align: left;
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      min-height: 48px;
+      cursor: pointer;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .kazus-opt-btn:hover {
+      background-color: var(--surface-container);
+      border-color: var(--outline);
+    }
+
+    .kazus-opt-btn.selected-correct {
+      background-color: var(--positive-soft);
+      border-color: var(--secondary);
+      border-left: 4px solid var(--secondary);
+    }
+
+    .kazus-opt-btn.selected-wrong {
+      background-color: var(--error-soft);
+      border-color: var(--error);
+      border-left: 4px solid var(--error);
+    }
+
+    /* Footer */
+    .charter-footer {
+      border-top: var(--brass-rule);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-2xl);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+    }
+
+    .charter-footer h3 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    /* Container & Responsive Breakpoints */
+    @container (max-width: 680px) {
+      .pillars-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stages-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tarkib-split { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 860px) {
+      .editorial-grid,
+      .editorial-grid.reversed,
+      .principles-shell,
+      .charter-footer {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .title-band { padding: var(--space-xl) var(--space-md) var(--space-lg); }
+      .page-container { padding: var(--space-lg) var(--space-md) var(--space-2xl); }
+      .pillars-grid,
+      .stages-track { grid-template-columns: 1fr; }
+      .chapter-nav { gap: var(--space-xs) var(--space-md); }
+    }
+
+    /* Scroll reveal */
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+
+    .reveal-section.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal-section {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="title-band">
+    <div class="title-band-inner">
+      <p class="kicker">O‘zbekiston Respublikasi Jinoyat huquqi · Umumiy qism</p>
+      <h1>Jinoiy javobgarlik <span class="brass-em">arxitekturasi</span>: prinsiplar, jinoyat tarkibi va bosqichlar</h1>
+      <p class="lede">
+        Konstitutsiya va xalqaro huquq normalariga asoslangan jinoyat qonunining tuzilishi, yettita rahbariy prinsip, jinoyat tushunchasi va to‘rt ustunli tarkibi, sodir etish bosqichlari hamda qonuniy zarar chegaralarining tizimli va interaktiv tahlili.
+      </p>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <nav class="chapter-nav" aria-label="Bo‘limlar ko‘rsatkichi">
+      <a href="#arxitektura">I. Qonun arxitekturasi</a>
+      <a href="#prinsiplar">II. Yetti prinsip</a>
+      <a href="#tushuncha">III. Tushuncha va tasnif</a>
+      <a href="#tarkib">IV. Jinoyat tarkibi</a>
+      <a href="#bosqichlar">V. Bosqichlar va ishtirok</a>
+      <a href="#kazuslar">VI. Oxirgi zarurat va kazuslar</a>
+    </nav>
+
+    <section class="figures-grid" aria-label="Asosiy ko‘rsatkichlar">
+      <article class="figure-card">
+        <p class="figure-label">Jinoyat kodeksi qabul sanasi</p>
+        <p class="figure-value">1994-yil 22-sentabr</p>
+        <p class="figure-delta">1995-yil 1-apreldan kuchga kirgan</p>
+      </article>
+      <article class="figure-card">
+        <p class="figure-label">Rahbariy prinsiplar (JK 3-m.)</p>
+        <p class="figure-value">7 ta prinsip</p>
+        <p class="figure-delta">Qonuniylikdan muqarrarlikkacha</p>
+      </article>
+      <article class="figure-card">
+        <p class="figure-label">Jinoyat tarkibi unsurlari</p>
+        <p class="figure-value">4 ta asosiy unsur</p>
+        <p class="figure-delta">Javobgarlikning yagona asosi (JK 16-m.)</p>
+      </article>
+      <article class="figure-card">
+        <p class="figure-label">Og‘irlik tasnifi (JK 15-m.)</p>
+        <p class="figure-value">4 toifa</p>
+        <p class="figure-delta">Qasddan va ehtiyotsizlik mezonlari</p>
+      </article>
+    </section>
+
+    <!-- SECTION I -->
+    <section id="arxitektura" class="narrative-section reveal-section">
+      <div class="section-head">
+        <p class="section-kicker">I bo‘lim · Konstitutsiyaviy negiz va hududiy amal qilish</p>
+        <h2>Jinoyat qonuni faqat Jinoyat kodeksidan iborat va makonda qat’iy chegaralangan</h2>
+      </div>
+
+      <div class="editorial-grid">
+        <div class="prose-col">
+          <p>
+            O‘zbekiston Respublikasining jinoyat to‘g‘risidagi qonun hujjatlari Konstitutsiya va xalqaro huquqning umume’tirof etilgan normalariga asoslangan bo‘lib, faqat <strong>Jinoyat kodeksidan</strong> iboratdir (JK 1-modda). Bu qoida jinoyat-huquqiy normalarning to‘liq kodifikatsiyasini anglatadi: boshqa hech qanday qonun yoki ostqonun hujjati mustaqil ravishda qilmishni jinoyat deb topishi yoxud jinoiy jazo belgilashi mumkin emas.
+          </p>
+          <p>
+            Jinoyat kodeksining 2-moddasida belgilangan vazifalar ikki yo‘nalishni qamrab oladi: <em>qo‘riqlovchi vazifa</em> (shaxs, uning huquq va erkinliklari, jamiyat va davlat manfaatlari, mulk, tabiiy muhit, tinchlik hamda insoniyat xavfsizligini jinoiy tajovuzlardan himoya qilish) va <em>profilaktik-tarbiyaviy vazifa</em> (jinoyatlarning oldini olish, fuqarolarni Konstitutsiya va qonunlarga hurmat ruhida tarbiyalash).
+          </p>
+          <h3 class="subhead">Jinoiy-huquqiy munosabatlarning hayotiy sikli</h3>
+          <p>
+            Davlat va shaxs o‘rtasidagi jinoiy-huquqiy munosabat jinoyat sodir etilgan paytdan boshlanadi va uch asosiy bosqich — <strong>ayblash</strong>, <strong>sud tomonidan jazo tayinlash</strong> hamda <strong>jazoni ijro etish</strong> orqali amalga oshiriladi. Ushbu munosabat shaxsni jinoiy javobgarlikdan yoki jazodan ozod qilish yoxud sudlanganlik holatining tugallanishi (yoki olib tashlanishi) bilan yakunlanadi.
+          </p>
+        </div>
+
+        <aside class="aside-notes">
+          <h3>Makon bo‘yicha amal qilish qoidalari</h3>
+          <ul class="aside-list">
+            <li>
+              <strong>Hududiy prinsip (JK 11-modda):</strong> O‘zbekistonning quruqlik, suv va yerosti hududida, shuningdek diplomatik vakolatxonalarining eksterritorial hududida jinoyat sodir etgan barcha shaxslar (fuqaroligidan qat’i nazar) JK bo‘yicha javobgar bo‘ladi.
+            </li>
+            <li>
+              <strong>Qisman sodir etilgan qilmish (JK 11-m. 2-q.):</strong> Qilmish O‘zbekistonda boshlangan, tamomlangan, to‘xtatilgan bo‘lsa yoxud oqibati O‘zbekistonda yoki undan tashqarida yuz bergan bo‘lsa ham, O‘zbekiston hududida sodir etilgan deb topiladi.
+            </li>
+            <li>
+              <strong>Bayroq ostidagi kemalar:</strong> Chet davlat hududi hisoblanmagan joyda O‘zbekiston bayrog‘i ostidagi yoki portida ro‘yxatga olingan havo, dengiz yo daryo kemasida sodir etilgan jinoyat JK bilan qamrab olinadi.
+            </li>
+            <li>
+              <strong>Fuqarolik prinsipi (JK 12-modda):</strong> O‘zbekiston fuqarolari va doimiy yashovchi fuqaroligi bo‘lmagan shaxslar xorijda jinoyat sodir etganda, ikki tomonlama jinoiylik (o‘sha davlat qonuni va O‘zbekiston JKda jinoyat deb topilishi) mavjud bo‘lganda javobgarlikka tortiladi.
+            </li>
+          </ul>
+        </aside>
+      </div>
+
+      <!-- Interactive Module 1: Jurisdiction Tester -->
+      <div class="interactive-panel" id="jurisdiction-tool">
+        <div class="panel-header">
+          <h3 class="panel-title">Makon va shaxs bo‘yicha JK amal qilish tekshirgichi</h3>
+          <span class="panel-meta">JK 11–12-moddalar</span>
+        </div>
+        <div class="controls-row">
+          <div class="field-group">
+            <label class="field-label" for="jur-place">Qilmish sodir etilgan joy</label>
+            <select id="jur-place" class="charter-select" onchange="evaluateJurisdiction()">
+              <option value="uzb">O‘zbekiston hududida (yoki elchixonada)</option>
+              <option value="vessel">O‘zbekiston bayrog‘i ostidagi havo/dengiz kemasida (neytral hudud)</option>
+              <option value="abroad_start">Chet elda boshlanib, oqibati O‘zbekistonda yuz bergan</option>
+              <option value="foreign">To‘liq xorijiy davlat hududida</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="jur-person">Shaxsning huquqiy maqomi</label>
+            <select id="jur-person" class="charter-select" onchange="evaluateJurisdiction()">
+              <option value="citizen">O‘zbekiston fuqarosi / doimiy yashovchi</option>
+              <option value="foreigner">Chet el fuqarosi (oddiy maqom)</option>
+              <option value="diplomat">Diplomatik immunitetli chet el fuqarosi</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="jur-dual">Xorijiy davlatda jinoiyligi</label>
+            <select id="jur-dual" class="charter-select" onchange="evaluateJurisdiction()">
+              <option value="yes">O‘sha davlatda ham jinoyat deb topilgan</option>
+              <option value="no">O‘sha davlat qonunida jinoyat hisoblanmaydi</option>
+            </select>
+          </div>
+        </div>
+        <div id="jur-result" class="ruling-output is-valid" role="region" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- SECTION II -->
+    <section id="prinsiplar" class="narrative-section reveal-section">
+      <div class="section-head">
+        <p class="section-kicker">II bo‘lim · Jinoyat kodeksi 3–9-moddalari</p>
+        <h2>Yetti prinsip Kodeks vazifalarini deklaratsiyadan majburiy normaga aylantiradi</h2>
+      </div>
+
+      <div class="prose-col" style="margin-bottom: var(--space-lg);">
+        <p>
+          Jinoyat huquqi prinsiplarining mavjud bo‘lmasligi Kodeks vazifalarini faqat deklarativ bayonotga aylantirib qo‘yar edi. Amaliyotda ushbu prinsiplardan chekinish ularni bajarmaslik va qonun vazifalarini amalga oshirmaslik sifatida baholanadi. Shu sababli JK 3-moddasida mustahkamlangan yettita prinsip butun respublika hududida qonun ijodkorligi hamda sud-tergov amaliyotida yagona yondashuvni ta’minlaydi.
+        </p>
+      </div>
+
+      <div class="principles-shell">
+        <div class="principle-list" id="principle-buttons" role="group" aria-label="Jinoyat kodeksining yetti prinsipi">
+          <!-- Populated via JS -->
+        </div>
+        <article class="principle-detail-card" id="principle-detail" aria-live="polite">
+          <!-- Populated via JS -->
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION III -->
+    <section id="tushuncha" class="narrative-section reveal-section">
+      <div class="section-head">
+        <p class="section-kicker">III bo‘lim · Jinoyat tushunchasi, belgilari va tasnifi</p>
+        <h2>Jinoyat — aybli, g‘ayrihuquqiy va jazoga sazovor ijtimoiy xavfli qilmishdir</h2>
+      </div>
+
+      <div class="editorial-grid">
+        <div class="prose-col">
+          <p>
+            O‘zbekiston Respublikasi Jinoyat kodeksining 14-moddasi 2-qismiga ko‘ra, Kodeks bilan qo‘riqlanadigan obyektlarga zarar yetkazadigan yoki zarar yetkazishning <strong>real xavfini</strong> keltirib chiqaradigan qilmish ijtimoiy xavfli qilmish deb topiladi. Demak, jinoyat nafaqat amalda oqibat keltirib chiqargan harakat yoki harakatsizlikni, balki real tahdid tug‘diruvchi qilmishlarni ham qamrab oladi.
+          </p>
+          <p>
+            Har qanday qilmishni jinoyat deb e’tirof etish uchun to‘rtta zaruriy belgining majmui talab etiladi: <strong>ijtimoiy xavflilik</strong> (moddiy belgi), <strong>aybning mavjudligi</strong> (subyektiv belgi), <strong>huquqqa xiloflik</strong> (JK Maxsus qismi dispozitsiyasida taqiqlanganligi) va <strong>jazoga sazovorlik</strong> (sanksiyada jinoiy jazo nazarda tutilganligi).
+          </p>
+        </div>
+
+        <aside class="aside-notes">
+          <h3>Jinoyatning 4 zaruriy belgisi</h3>
+          <ul class="aside-list">
+            <li><strong>1. Ijtimoiy xavflilik:</strong> Qo‘riqlanadigan ijtimoiy munosabatlarga zarar yetkazish yoki real xavf tug‘dirish xususiyati.</li>
+            <li><strong>2. Aybning mavjudligi:</strong> Shaxsning o‘z qilmishiga qasd yoki ehtiyotsizlik shaklidagi ruhiy munosabati.</li>
+            <li><strong>3. Huquqqa xiloflik:</strong> Qilmishning JK Maxsus qismi moddasi dispozitsiyasida to‘g‘ridan-to‘g‘ri taqiqlanganligi.</li>
+            <li><strong>4. Jazoga sazovorlik:</strong> Taqiqlangan qilmish uchun JK sanksiyasida muayyan jazo chorasi belgilanganligi.</li>
+          </ul>
+        </aside>
+      </div>
+
+      <!-- JK 15-modda Chart + Table -->
+      <div class="chart-box">
+        <div class="panel-header">
+          <h3 class="panel-title">Jinoyatlarni og‘irlik darajasiga ko‘ra tasniflash (JK 15-modda)</h3>
+          <span class="panel-meta">Ozodlikdan mahrum qilish muddati chegaralari</span>
+        </div>
+
+        <svg class="chart-svg" viewBox="0 0 820 225" role="img" aria-label="JK 15-modda bo‘yicha jinoyat toifalarining jazo muddati chegaralari">
+          <!-- Gridlines -->
+          <line x1="220" y1="28" x2="220" y2="180" stroke="var(--outline-variant)" stroke-width="1"/>
+          <line x1="340" y1="28" x2="340" y2="180" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="3 3"/>
+          <line x1="420" y1="28" x2="420" y2="180" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="3 3"/>
+          <line x1="620" y1="28" x2="620" y2="180" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="3 3"/>
+          <line x1="780" y1="28" x2="780" y2="180" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="3 3"/>
+          <line x1="220" y1="180" x2="795" y2="180" stroke="var(--outline)" stroke-width="2"/>
+
+          <!-- Axis Labels -->
+          <text x="220" y="200" fill="var(--on-surface-variant)" font-family="Inter, sans-serif" font-size="11" text-anchor="middle">0 yil</text>
+          <text x="340" y="200" fill="var(--on-surface-variant)" font-family="Inter, sans-serif" font-size="11" text-anchor="middle">3 yil</text>
+          <text x="420" y="200" fill="var(--on-surface-variant)" font-family="Inter, sans-serif" font-size="11" text-anchor="middle">5 yil</text>
+          <text x="620" y="200" fill="var(--on-surface-variant)" font-family="Inter, sans-serif" font-size="11" text-anchor="middle">10 yil</text>
+          <text x="775" y="200" fill="var(--on-surface-variant)" font-family="Inter, sans-serif" font-size="11" text-anchor="end">10+ yil / Umrbod</text>
+
+          <!-- Legend -->
+          <rect x="220" y="6" width="12" height="12" fill="var(--data-1)" rx="1"/>
+          <text x="238" y="16" fill="var(--on-surface)" font-family="Inter, sans-serif" font-size="11" font-weight="600">Qasddan sodir etilgan</text>
+          <rect x="395" y="6" width="12" height="12" fill="var(--data-2)" rx="1"/>
+          <text x="413" y="16" fill="var(--on-surface)" font-family="Inter, sans-serif" font-size="11" font-weight="600">Ehtiyotsizlik oqibatida</text>
+
+          <!-- Row 1: Ijtimoiy xavfi katta bo'lmagan -->
+          <text x="208" y="48" fill="var(--on-surface)" font-family="Inter, sans-serif" font-size="12" font-weight="600" text-anchor="end">Ijtimoiy xavfi katta bo‘lmagan</text>
+          <rect x="220" y="34" width="120" height="12" fill="var(--data-1)" rx="1"/>
+          <text x="348" y="44" fill="var(--data-1)" font-family="Inter, sans-serif" font-size="11" font-weight="600">3 yilgacha</text>
+          <rect x="220" y="50" width="200" height="12" fill="var(--data-2)" rx="1"/>
+          <text x="428" y="60" fill="var(--tertiary)" font-family="Inter, sans-serif" font-size="11" font-weight="600">5 yilgacha</text>
+
+          <!-- Row 2: Uncha og'ir bo'lmagan -->
+          <text x="208" y="92" fill="var(--on-surface)" font-family="Inter, sans-serif" font-size="12" font-weight="600" text-anchor="end">Uncha og‘ir bo‘lmagan</text>
+          <rect x="340" y="78" width="80" height="12" fill="var(--data-1)" rx="1"/>
+          <text x="428" y="88" fill="var(--data-1)" font-family="Inter, sans-serif" font-size="11" font-weight="600">3 yildan 5 yilgacha</text>
+          <rect x="420" y="94" width="200" height="12" fill="var(--data-2)" rx="1"/>
+          <text x="628" y="104" fill="var(--tertiary)" font-family="Inter, sans-serif" font-size="11" font-weight="600">5 yildan ortiq (ehtiyotsizlik)</text>
+
+          <!-- Row 3: Og'ir -->
+          <text x="208" y="134" fill="var(--on-surface)" font-family="Inter, sans-serif" font-size="12" font-weight="600" text-anchor="end">Og‘ir jinoyatlar</text>
+          <rect x="420" y="122" width="200" height="14" fill="var(--data-1)" rx="1"/>
+          <text x="628" y="133" fill="var(--data-1)" font-family="Inter, sans-serif" font-size="11" font-weight="600">5 yildan 10 yilgacha</text>
+
+          <!-- Row 4: O'ta og'ir -->
+          <text x="208" y="166" fill="var(--on-surface)" font-family="Inter, sans-serif" font-size="12" font-weight="600" text-anchor="end">O‘ta og‘ir jinoyatlar</text>
+          <rect x="620" y="154" width="160" height="14" fill="var(--error)" rx="1"/>
+          <text x="612" y="165" fill="var(--error)" font-family="Inter, sans-serif" font-size="11" font-weight="600" text-anchor="end">10 yildan ortiq / umrbod</text>
+        </svg>
+
+        <div class="table-wrap">
+          <table class="charter-table">
+            <thead>
+              <tr>
+                <th>Jinoyat toifasi (JK 15-m.)</th>
+                <th>Qasddan sodir etilganda</th>
+                <th>Ehtiyotsizlik oqibatida</th>
+                <th class="num">Voyaga yetmaganlar (maks.)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Ijtimoiy xavfi katta bo‘lmagan</strong></td>
+                <td>3 yildan ko‘p bo‘lmagan ozodlikdan mahrum qilish (yoki yengilroq jazo)</td>
+                <td>5 yildan ko‘p bo‘lmagan ozodlikdan mahrum qilish</td>
+                <td class="num">Maxsus yengil tartib</td>
+              </tr>
+              <tr>
+                <td><strong>Uncha og‘ir bo‘lmagan</strong></td>
+                <td>3 yildan ortiq, lekin 5 yildan ko‘p bo‘lmagan muddat</td>
+                <td>5 yildan ortiq muddatga ozodlikdan mahrum qilish</td>
+                <td class="num">Umumiy qoidadan yengil</td>
+              </tr>
+              <tr>
+                <td><strong>Og‘ir jinoyatlar</strong></td>
+                <td>5 yildan ortiq, lekin 10 yildan ko‘p bo‘lmagan muddat</td>
+                <td>— (ehtiyotsizlikda ajratilmaydi)</td>
+                <td class="num">6 yilgacha</td>
+              </tr>
+              <tr>
+                <td><strong>O‘ta og‘ir jinoyatlar</strong></td>
+                <td>10 yildan ortiq muddatga yoki umrbod ozodlikdan mahrum qilish</td>
+                <td>— (ehtiyotsizlikda ajratilmaydi)</td>
+                <td class="num">10 yilgacha</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Interactive Panel: Yagona murakkab vs Bir qancha jinoyat shakllari -->
+      <div class="interactive-panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Bir qancha jinoyat sodir etish shakllari va ularning farqi</h3>
+          <span class="panel-meta">9-mavzu · Kvalifikatsiya mezonlari</span>
+        </div>
+        <div class="btn-row" id="multiplicity-tabs" role="group" aria-label="Jinoyat shakllari">
+          <!-- Populated via JS -->
+        </div>
+        <div id="multiplicity-detail" class="ruling-output" style="margin-top: var(--space-md);" aria-live="polite">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION IV -->
+    <section id="tarkib" class="narrative-section reveal-section">
+      <div class="section-head">
+        <p class="section-kicker">IV bo‘lim · JK 10, 16, 17-moddalar</p>
+        <h2>Jinoyat tarkibi — to‘rtta zaruriy ustundan iborat huquqiy konstruksiya</h2>
+      </div>
+
+      <div class="prose-col" style="margin-bottom: var(--space-lg);">
+        <p>
+          Jinoyat tarkibi — ijtimoiy xavfli qilmishni jinoyat sifatida baholashning jinoyat qonunida nazarda tutilgan obyektiv va subyektiv belgilar yig‘indisidir (JK 16-modda). JK 10-moddasiga binoan, qilmishida jinoyat tarkibining mavjudligi aniqlangan har bir shaxs javobgarlikka tortilishi shart; aksincha, to‘rtta elementdan <strong>hatto bitta zaruriy belgining yetishmasligi</strong> jinoyat tarkibi va jinoiy javobgarlikni istisno qiladi.
+        </p>
+      </div>
+
+      <div class="interactive-panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Jinoyat tarkibi arxitektura laboratoriyasi</h3>
+          <span class="panel-meta">Elementlarni tanlang yoki zaruriy belgilarni o‘chirib sinab ko‘ring</span>
+        </div>
+
+        <!-- 4 Pillars selector -->
+        <div class="pillars-grid" id="tarkib-pillars" role="group" aria-label="Jinoyat tarkibi to‘rt unsuri">
+          <!-- Populated via JS -->
+        </div>
+
+        <div class="tarkib-split">
+          <div id="pillar-inspector" class="figure-card" aria-live="polite">
+            <!-- Populated via JS -->
+          </div>
+
+          <div class="figure-card">
+            <p class="figure-label">Zaruriy belgilar barqarorligi sinovi</p>
+            <p style="font-size: 0.9rem; color: var(--on-surface-variant); margin: 0 0 var(--space-sm) 0;">
+              Har bir belgi javobgarlik uchun shartdir. Birontasini o‘chirib ko‘ring:
+            </p>
+            <div class="check-stack">
+              <label class="check-item">
+                <input type="checkbox" id="chk-object" checked onchange="evaluateTarkibIntegrity()">
+                <span><strong>Obyekt:</strong> Qonun bilan qo‘riqlanadigan ijtimoiy munosabatga tajovuz mavjud</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="chk-causal" checked onchange="evaluateTarkibIntegrity()">
+                <span><strong>Obyektiv tomon:</strong> Qilmish va oqibat (yoki formal harakat) sababiy bog‘langan</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="chk-subject" checked onchange="evaluateTarkibIntegrity()">
+                <span><strong>Subyekt (JK 17-m.):</strong> Jismoniy shaxs, aqli raso va javobgarlik yoshiga yetgan</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="chk-guilt" checked onchange="evaluateTarkibIntegrity()">
+                <span><strong>Subyektiv tomon:</strong> Ayb (qasd yoki ehtiyotsizlik) aniqlangan</span>
+              </label>
+            </div>
+            <div id="tarkib-verdict" class="ruling-output is-valid" style="margin-top: var(--space-md);" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <!-- Classification by structure & severity -->
+        <div style="margin-top: var(--space-xl); border-top: var(--hairline); padding-top: var(--space-lg);">
+          <div class="panel-header" style="border-bottom: none; margin-bottom: var(--space-sm); padding-bottom: 0;">
+            <h4 class="panel-title" style="font-size: 1.0625rem;">Jinoyat tarkiblarining tuzilishi va darajasiga ko‘ra tasnifi</h4>
+            <div class="btn-row" id="tarkib-type-btns">
+              <button type="button" class="btn-secondary tab-btn" data-ttype="moddiy" aria-pressed="true" onclick="selectTarkibType('moddiy')">Moddiy tarkib</button>
+              <button type="button" class="btn-secondary tab-btn" data-ttype="formal" aria-pressed="false" onclick="selectTarkibType('formal')">Formal tarkib</button>
+              <button type="button" class="btn-secondary tab-btn" data-ttype="kesik" aria-pressed="false" onclick="selectTarkibType('kesik')">Kesik tarkib</button>
+              <button type="button" class="btn-secondary tab-btn" data-ttype="daraja" aria-pressed="false" onclick="selectTarkibType('daraja')">Asosiy / Yengil / Og‘ir</button>
+            </div>
+          </div>
+          <div id="tarkib-type-output" class="ruling-output" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION V -->
+    <section id="bosqichlar" class="narrative-section reveal-section">
+      <div class="section-head">
+        <p class="section-kicker">V bo‘lim · Jinoyat sodir etish bosqichlari va ishtirokchilik</p>
+        <h2>Bosqichlar faqat to‘g‘ri qasddan sodir etiladigan jinoyatlarda yuridik ahamiyatga ega</h2>
+      </div>
+
+      <div class="prose-col" style="margin-bottom: var(--space-lg);">
+        <p>
+          Shaxs ongida shakllangan jinoiy qasd izchillik bilan rivojlanib boradi, ammo ayrim hollarda shaxsning o‘ziga bog‘liq bo‘lmagan holatlarga ko‘ra oxirigacha yetkazilmay qoladi. Ehtiyotsizlik orqasida sodir etilgan jinoyatlarda tayyorgarlik va suiqasd bosqichlari bo‘lmaydi, chunki shaxsning irodasi jinoiy oqibatni keltirib chiqarishga yo‘naltirilmagan. Harakatsizlik bilan sodir etiladigan qilmishlarda esa tayyorgarlik bosqichi umuman mumkin emas.
+        </p>
+      </div>
+
+      <div class="interactive-panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Jinoyat bosqichlari va tarkib shakli simulyatori</h3>
+          <span class="panel-meta">Jinoyat shaklini tanlab, har bir bosqich maqomini ko‘ring</span>
+        </div>
+
+        <div class="controls-row">
+          <div class="field-group">
+            <label class="field-label" for="stage-mode">Jinoyat shakli va ayb turi</label>
+            <select id="stage-mode" class="charter-select" onchange="updateStageSimulation()">
+              <option value="direct_material">To‘g‘ri qasd · Moddiy / Formal tarkib (umumiy qoida)</option>
+              <option value="kesik">To‘g‘ri qasd · Kesik tarkib (masalan, JK 164-m. bosqinchilik)</option>
+              <option value="negligent">Ehtiyotsizlik orqasida sodir etilgan jinoyat</option>
+              <option value="omission">Harakatsizlik bilan sodir etilgan jinoyat</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="stages-track" id="stages-track" role="group" aria-label="Jinoyat bosqichlari">
+          <!-- Populated via JS -->
+        </div>
+
+        <div id="stage-detail" class="ruling-output" aria-live="polite"></div>
+      </div>
+
+      <div class="editorial-grid reversed" style="margin-top: var(--space-xl);">
+        <aside class="aside-notes">
+          <h3>Ishtirokchilik va daxldorlik chegarasi</h3>
+          <ul class="aside-list">
+            <li>
+              <strong>Ishtirokchilikning subyekt belgilari:</strong> har bir ishtirokchining hamma uchun umumiy natijaga intilishi, jinoyatni birgalikda amalga oshirish haqidagi o‘zaro xabardorlik va birgalikdagi harakat (bajaruvchi, tashkilotchi, dalolatchi, yordam beruvchi).
+            </li>
+            <li>
+              <strong>Ishtirokchilik emas — Daxldorlik:</strong> jinoiy natija yuzaga kelgandan keyingi faoliyat (oldindan va’da qilinmagan yashirish, jinoyat haqida ma’lum qilmaslik, unga yo‘l qo‘yish) ishtirokchilik deb tan olinmaydi, chunki ular zararli oqibatlar kelib chiqishiga sababiy shart-sharoit yaratmaydi.
+            </li>
+          </ul>
+        </aside>
+
+        <div class="prose-col">
+          <h3 class="subhead">Tayyorgarlik va suiqasd o‘rtasidagi hal qiluvchi chegara</h3>
+          <p>
+            <strong>Tayyorgarlik ko‘rish</strong> (tamom bo‘lmagan jinoyat) — qurol yoki vositalarni izlash, tayyorlash, moslashtirish, jinoiy sheriklarni topish, til biriktirish va jinoyat sodir etishga yoxud uni yashirishga sharoit yaratuvchi qasddan qilingan harakatlardir. Bu bosqichda JK Maxsus qismi dispozitsiyasida ko‘zda tutilgan qilmish hali boshlanmagan va obyektga bevosita tajovuz qilinmagan bo‘ladi.
+          </p>
+          <p>
+            <strong>Suiqasd qilish</strong> esa bevosita jinoyat tarkibi obyektiv tomonining bajarilishiga kirishishni anglatadi, biroq qilmish shaxsga bog‘liq bo‘lmagan sabablarga ko‘ra oxirigacha yetkazilmay qoladi. Kesik tarkibli jinoyatlarda (masalan, bosqinchilik — JK 164-modda) hujum qilishning o‘zi tamom bo‘lgan jinoyat tarkibini tashkil etgani uchun suiqasd bosqichi mavjud bo‘lishi mumkin emas.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION VI -->
+    <section id="kazuslar" class="narrative-section reveal-section">
+      <div class="section-head">
+        <p class="section-kicker">VI bo‘lim · Qonuniy zarar chegaralari va amaliy tahlil</p>
+        <h2>Oxirgi zarurat va zaruriy mudofaa: qachon zarar yetkazish qonuniy topiladi?</h2>
+      </div>
+
+      <div class="editorial-grid">
+        <div class="prose-col">
+          <p>
+            Shaxsning <strong>oxirgi zarurat</strong> holatida sodir etgan qilmishi, basharti oxirgi zarurat chegarasidan chetga chiqilmagan bo‘lsa, <strong>qonuniy deb topiladi</strong>. Oxirgi zaruratning qonuniylik shartlari ikki guruhga bo‘linadi: birinchisi — <em>xavfning paydo bo‘lishiga doir</em> (xavfning aniqligi, boshlanib ulgurgani va tugallanmaganligi); ikkinchisi — <em>yetkazilgan zararga doir</em> (zarar uchinchi shaxslarga yetkazilishi, xavfning oldini olishning boshqa chorasi yo‘qligi va yetkazilgan zarar oldi olingan zarardan har doim kam bo‘lishi).
+          </p>
+          <p>
+            Agar mudofaalanuvchi tajovuzga javob berish oqibatida begona (uchinchi) shaxslarga zarar yetkazsa, uning harakatlari muayyan holatlarga qarab oxirgi zarurat sifatida yoki xayoliy mudofaa qoidalariga muvofiq baholanadi. Zaruriy mudofaa yoki oxirgi zarurat chegarasidan chetga chiqish esa JK 55-moddasi «e» bandiga ko‘ra jazoni yengillashtiruvchi holat sifatida inobatga olinadi.
+          </p>
+        </div>
+
+        <aside class="aside-notes">
+          <h3>Oxirgi zarurat shartlari ikki guruhi</h3>
+          <ul class="aside-list">
+            <li>
+              <strong>Xavfga oid shartlar:</strong> Xavf real va aniq bo‘lishi; paydo bo‘lgan va tugallanmagan bo‘lishi (bo‘lajak yoki o‘tib ketgan xavf emas).
+            </li>
+            <li>
+              <strong>Zararga oid shartlar:</strong> Zarar uchinchi shaxs manfaatlariga yetkazilishi; oldini olishning boshqa chorasi bo‘lmasligi (oxirgi chora); yetkazilgan zarar oldi olinganidan har doim kam bo‘lishi shart.
+            </li>
+          </ul>
+        </aside>
+      </div>
+
+      <!-- Comparison Table: Oxirgi zarurat vs Zaruriy mudofaa -->
+      <div class="table-wrap" style="margin-top: var(--space-lg);">
+        <table class="charter-table">
+          <thead>
+            <tr>
+              <th>Taqqoslash mezoni</th>
+              <th>Oxirgi zarurat</th>
+              <th>Zaruriy mudofaa</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Zarar kimga yetkaziladi</strong></td>
+              <td>Uchinchi shaxslarga (tajovuzga aloqasi bo‘lmagan qo‘riqlanadigan munosabatlarga)</td>
+              <td>Bevosita tajovuzchining o‘ziga</td>
+            </tr>
+            <tr>
+              <td><strong>Xavf manbasi</strong></td>
+              <td>Inson harakati bilan birga tabiiy ofatlar, hayvonlar, texnika harakati, texnogen halokatlar, avariyalar va b.</td>
+              <td>Faqat insonning ijtimoiy xavfli tajovuzi bo‘ladi</td>
+            </tr>
+            <tr>
+              <td><strong>Zarar nisbati</strong></td>
+              <td>Yetkazilgan zarar oldi olingan zarardan <strong>har doim kam</strong> bo‘lishi shart</td>
+              <td>Yetkazilgan zarar oldi olinganidan kam, teng, hatto undan bir necha bor ko‘p bo‘lishi mumkin</td>
+            </tr>
+            <tr>
+              <td><strong>Chora sharti</strong></td>
+              <td>Zarar yetkazish <strong>oxirgi chora</strong> bo‘lishi shart (boshqa chora yo‘qligi)</td>
+              <td>Xavfni bartaraf etishning boshqa choralari bo‘lgan taqdirda ham zarar yetkazilishi mumkin</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Interactive Module 5: Kazuslar Laboratoriyasi -->
+      <div class="interactive-panel" id="kazus-lab">
+        <div class="panel-header">
+          <h3 class="panel-title">Huquqiy vaziyatlar (Kazuslar) tahlilchisi</h3>
+          <span class="panel-meta" id="kazus-score-badge">Natija: 0 / 5 tahlil qilindi</span>
+        </div>
+
+        <div class="kazus-tabs" id="kazus-tabs" role="group" aria-label="Kazuslar ro‘yxati">
+          <!-- Populated via JS -->
+        </div>
+
+        <article id="kazus-stage" aria-live="polite">
+          <!-- Populated via JS -->
+        </article>
+      </div>
+    </section>
+
+    <footer class="charter-footer">
+      <div>
+        <h3>Manbalar va me’yoriy asoslar</h3>
+        <p style="margin: 0;">
+          Ushbu interaktiv tahlil O‘zbekiston Respublikasining Jinoyat kodeksi (1994-yil 22-sentabr, 1995-yil 1-apreldan kuchga kirgan; 1–4, 10–17, 43, 55, 73, 97–101, 106, 164, 173, 206-moddalar), «Jinoyat huquqi kursi» (1-tom), TDYU «Jinoyat huquqi. Umumiy qism» darsligi (2020), «Jinoyat huquqi. Maxsus qism» hamda 9–10-mavzular bo‘yicha o‘quv-uslubiy taqdimot materiallari asosida tayyorlangan.
+        </p>
+      </div>
+      <div>
+        <h3>Metodologik eslatma</h3>
+        <p style="margin: 0;">
+          Har bir interaktiv modul o‘quv-tahliliy maqsadga xizmat qiladi va muayyan jinoiy ish bo‘yicha sud-tergov kvalifikatsiyasining o‘rnini bosmaydi.
+        </p>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    /* ================================================================
+       DATA STORES (all backtick template literals for safe Uzbek quotes)
+       ================================================================ */
+
+    const PRINCIPLES_DATA = [
+      {
+        id: `qonuniylik`,
+        num: `01`,
+        title: `Qonuniylik prinsipi`,
+        article: `JK 4-modda`,
+        latin: `Nullum crimen, nulla poena sine lege`,
+        summary: `Sodir etilgan qilmishning jinoiyligi, jazoga sazovorligi va boshqa huquqiy oqibatlari faqat Jinoyat kodeksi bilan belgilanadi.`,
+        details: `Shaxsni jinoiy javobgarlikka tortish uchun asos bo‘ladigan jinoyat tarkibi JK Maxsus qismi normalarida aks etgan bo‘lishi, jazo esa faqat JK 43-moddasida ko‘rsatilgan turlar doirasida qo‘llanilishi shart. Hech kim sudning hukmi bo‘lmay turib jinoyat sodir qilishda aybli deb topilishi va qonunga xilof ravishda jazoga tortilishi mumkin emas.`,
+        scope: `Sudlanganlik va boshqa huquqiy oqibatlar ham faqat JK bilan tartibga solinadi.`,
+        guard: `Analogiya bo‘yicha jinoiy javobgarlikka tortish va boshqa qonun hujjatlaridan jazo chorasini qo‘llash qat’iyan istisno etiladi.`
+      },
+      {
+        id: `tenglik`,
+        num: `02`,
+        title: `Fuqarolarning qonun oldida tengligi`,
+        article: `JK 5-modda`,
+        latin: `Aequalitas coram lege`,
+        summary: `Jinoyat sodir etgan shaxslar jinsi, irqi, millati, tili, dini, ijtimoiy kelib chiqishi, e’tiqodi, shaxsiy va ijtimoiy mavqeidan qat’i nazar, qonun oldida tengdirlar.`,
+        details: `Qonun barcha fuqarolar, fuqaroligi bo‘lmagan shaxslar va chet el fuqarolariga nisbatan bir xil mezonlarni qo‘llaydi. Xalqaro shartnomalar bilan belgilangan diplomatik immunitetlar xalqaro huquq normalari doirasida tartibga solinadi.`,
+        scope: `O‘zbekistonning butun hududida yagona huquqiy standartni ta’minlaydi.`,
+        guard: `Mansab yoki ijtimoiy mavqe jinoiy javobgarlikdan imtiyozli ozod etish uchun asos bo‘la olmaydi.`
+      },
+      {
+        id: `demokratizm`,
+        num: `03`,
+        title: `Demokratizm prinsipi`,
+        article: `JK 6-modda`,
+        latin: `Participatio et perspicuitas`,
+        summary: `Jinoyatlarning oldini olish, huquqbuzarliklarga barham berish va mahkumlarning axloqan tuzalishida jamoat birlashmalari va fuqarolar o‘zini o‘zi boshqarish organlarining ishtirokini nazarda tutadi.`,
+        details: `Davlat jazolash siyosatini jamiyat nazorati va ijtimoiy reabilitatsiya institutlari bilan uyg‘unlashtiradi. Shaxsni ijtimoiy xavflilik xususiyatini yo‘qotganligi yoki amalda pushaymon bo‘lganligi munosabati bilan ozod qilish mexanizmlari demokratik yondashuvni aks ettiradi.`,
+        scope: `Jazoni ijro etish va tarbiyaviy ta’sir choralarida jamoatchilik ko‘magi.`,
+        guard: `Yashirin va jamoatchilik nazoratidan xoli jinoiy ta’qibga yo‘l qo‘yilmaydi.`
+      },
+      {
+        id: `insonparvarlik`,
+        num: `04`,
+        title: `Insonparvarlik prinsipi`,
+        article: `JK 7-modda`,
+        latin: `Humanitas`,
+        summary: `Jazo va boshqa huquqiy ta’sir choralari jismoniy azob berish yoki inson qadr-qimmatini kamsitish maqsadini ko‘zlamaydi.`,
+        details: `Sud jinoyat sodir etgan shaxsga nisbatan u axloqan tuzalishi va yangi jinoyat sodir etishining oldini olish uchun zarur hamda yetarli bo‘ladigan jazo tayinlashi kerak. Yengilroq choralar bilan maqsadga erishib bo‘lmaydigan taqdirdagina og‘irroq jazo tayinlanadi. Voyaga yetmaganlarga nisbatan (JK Umumiy qism 6-bo‘limi) alohida yengilliklar belgilangan (og‘ir jinoyat — 6 yilgacha, o‘ta og‘ir — 10 yilgacha).`,
+        scope: `Shartli hukm (JK 72-m.), amalda pushaymonlik (JK 71-m.) va muddatidan ilgari shartli ozod qilish (JK 73-m.).`,
+        guard: `Qiynoqlar, shafqatsiz yoki inson sha’nini yerga uruvchi jazo turlari taqiqlanadi.`
+      },
+      {
+        id: `odillik`,
+        num: `05`,
+        title: `Odillik prinsipi`,
+        article: `JK 8-modda`,
+        latin: `Iustitia et proportionalitas`,
+        summary: `Jinoyat sodir etishda aybdor deb topilgan shaxsga nisbatan qo‘llaniladigan jazo qilmishning og‘irligiga va aybdorning ijtimoiy xavflilik darajasiga mos bo‘lishi shart.`,
+        details: `Jazo tayinlashda ish holatlari (ayb shakli, usul, motiv, vaqt, oqibat og‘irligi, ishtirokchilarning qatnashganlik darajasi) va yengillashtiruvchi hamda og‘irlashtiruvchi holatlar kompleks baholanadi. Bir jinoyat uchun hech kim ikki marta javobgarlikka tortilishi mumkin emas.`,
+        scope: `Qasd turlarini (to‘g‘ri va egri qasd) ajratish orqali javobgarlikni individuallashtirish.`,
+        guard: `Non bis in idem — aynan bir qilmish uchun takroran jazo tayinlash man etiladi.`
+      },
+      {
+        id: `ayb`,
+        num: `06`,
+        title: `Ayb uchun javobgarlik prinsipi`,
+        article: `JK 9-modda`,
+        latin: `Nulla poena sine culpa`,
+        summary: `Shaxs qonunda belgilangan ijtimoiy xavfli qilmishlarning faqat qasddan yoki ehtiyotsizlik oqibatida aybli tarzda sodir etilganlari uchungina javobgar bo‘ladi.`,
+        details: `Obyektiv ayblash (aybsiz holda yetkazilgan zarar uchun jinoiy javobgarlikka tortish) qat’iyan taqiqlanadi. Subyektiv tomon — intellektual, irodaviy va his-tuyg‘u holatlari — tergov va sudda aniq isbotlanishi lozim.`,
+        scope: `Qasd (to‘g‘ri/egri) va ehtiyotsizlik (o‘ziga ishonish/beparvolik) shakllarini aniqlash.`,
+        guard: `Tasodif (kazus) holatida jinoiy javobgarlik vujudga kelmaydi.`
+      },
+      {
+        id: `muqarrarlik`,
+        num: `07`,
+        title: `Javobgarlikning muqarrarligi`,
+        article: `JK 10-modda`,
+        latin: `Inevitabilitas responsibilitatis`,
+        summary: `Qilmishida jinoyat tarkibining mavjudligi aniqlangan har bir shaxs javobgarlikka tortilishi shart.`,
+        details: `Muqarrarlik prinsipi qilmishida JK 16-moddasiga muvofiq barcha tarkib belgilari mavjud bo‘lgan shaxsga nisbatan davlatning muqarrar huquqiy ta’sirini anglatadi. Biroq javobgarlikning muqarrarligi jazo qo‘llashning yagona shakli emas: qonun asoslari mavjud bo‘lganda javobgarlikdan yoki jazodan ozod qilish institutlari ham amal qiladi.`,
+        scope: `Jinoiy ta’qibning izchilligi va qonun ustuvorligi.`,
+        guard: `Jinoyat tarkibi tasdiqlangan holatda asossiz ravishda javobgarlikdan chetda qoldirish mumkin emas.`
+      }
+    ];
+
+    const MULTIPLICITY_DATA = {
+      davomli: {
+        tag: `Yagona murakkab jinoyat · Takroriy emas`,
+        title: `Davomli jinoyat`,
+        body: `Umumiy qasd bilan qamrab olingan va yagona maqsadga yo‘naltirilgan, bir jinoyat tarkibini tashkil qiluvchi bir-biriga o‘xshash bir necha jinoiy qilmishlardir. Bir necha epizodlardan iborat bo‘lishiga qaramay, yagona qasd tufayli <strong>takroran sodir etilgan jinoyat deb topilmaydi</strong>.`,
+        example: `Misol: Omborchi yagona maqsad va umumiy qasd bilan bir necha kun davomida partiyalarga bo‘lib muayyan miqdordagi mulkni o‘zlashtirishi.`
+      },
+      uzoqqa: {
+        tag: `Yagona murakkab jinoyat · Takroriy emas`,
+        title: `Uzoqqa cho‘zilgan jinoyat`,
+        body: `Shaxsning o‘z zimmasidagi majburiyat va vazifalarini uzoq vaqt mobaynida bajarmaslikdan iborat bo‘lib, bir jinoyatning uzluksiz tarkibini tashkil qiladi. Uzoq davom etishiga qaramasdan, <strong>bu ham takroran sodir etilgan deb topilmaydi</strong>.`,
+        example: `Misol: Qurolni qonunga xilof ravishda uzoq vaqt saqlash yoki aliment to‘lashdan bo‘yin tovlashning uzluksiz holati.`
+      },
+      takroran: {
+        tag: `Bir qancha jinoyat sodir etish shakli`,
+        title: `Takroran jinoyat sodir etish`,
+        body: `JK Maxsus qismining aynan bir moddasida, qismida (yoki Kodeksda alohida ko‘rsatilgan hollarda turli moddalarida) nazarda tutilgan ikki yoki bir necha mustaqil jinoyatni sodir etishdir, basharti shaxs ularning birortasi uchun ham sudlangan bo‘lmasa. Tamom bo‘lgan jinoyat, tayyorgarlik, suiqasd va ishtirokchilik ham takroran sodir etish deb topiladi.`,
+        example: `Farqi: Davomli jinoyatdan farqli o‘laroq, har bir qilmish mustaqil, yangidan paydo bo‘lgan qasd bilan sodir etiladi.`
+      },
+      retsidiv: {
+        tag: `Sudlanganlikdan keyingi holat`,
+        title: `Xavfli retsidiv jinoyat`,
+        body: `Shaxsning ilgari sodir etgan jinoyati uchun sudning ayblov hukmi bilan sudlangandan keyin (sudlanganlik holati tugallanmagan yoki olib tashlanmagan davrda) unga aynan o‘xshash yangi jinoyatni qasddan sodir etishidir. JK 73-moddasiga ko‘ra, o‘ta xavfli retsidivistga nisbatan jazodan muddatidan ilgari shartli ozod qilish qo‘llanilmaydi.`,
+        example: `Shart: Ilgari sudlanganlik faktining mavjudligi uni oddiy takroran jinoyatdan ajratib turadi.`
+      }
+    };
+
+    const PILLARS_DATA = {
+      obyekt: {
+        code: `01 · Obyekt`,
+        title: `Jinoyat obyekti`,
+        status: `Zaruriy unsur`,
+        definition: `Jinoyat sodir etishda jinoiy tajovuz qaratilgan hamda jinoyat qonuni bilan qo‘riqlanadigan ijtimoiy munosabatlar tizimi.`,
+        mandatory: `Asosiy bevosita obyekt (hech bir jinoyat tarkibi obyektsiz mavjud bo‘la olmaydi).`,
+        facultative: `Qo‘shimcha obyekt (masalan, sog‘liq yoki voyaga yetmaganlarning axloqiy tarbiyasi), jinoyat predmeti (moddiy ashyo).`,
+        distinction: `Obyekt ijtimoiy kategoriya bo‘lib, hech qanday moddiy ko‘rinishga ega emas. Masalan, o‘g‘rilikda obyekt — mulkka egalik munosabati, predmet esa o‘g‘irlangan moddiy buyumdir.`
+      },
+      obyektiv: {
+        code: `02 · Obyektiv tomon`,
+        title: `Jinoyatning obyektiv tomoni`,
+        status: `Zaruriy unsur`,
+        definition: `Jinoyat sodir etishning tashqi tomondan namoyon bo‘lish belgilari majmui (harakat yoki harakatsizlik).`,
+        mandatory: `Formal va kesik tarkiblarda — faqat ijtimoiy xavfli qilmish; moddiy tarkiblarda — qilmish, ijtimoiy xavfli oqibat hamda ular o‘rtasidagi sababiy bog‘lanish.`,
+        facultative: `Jinoyat sodir etish joyi, vaqti, usuli, sharoiti, quroli va vositasi (muayyan moddalarda zaruriy belgiga aylanishi mumkin).`,
+        distinction: `Sababiy bog‘lanish buzilgan bo‘lsa (oqibat boshqa tashqi omildan kelib chiqqan bo‘lsa), moddiy tarkibli jinoyat uchun javobgarlik kelib chiqmaydi.`
+      },
+      subyekt: {
+        code: `03 · Subyekt`,
+        title: `Jinoyat subyekti (JK 17-m.)`,
+        status: `Zaruriy unsur`,
+        definition: `Jinoyat qonunida nazarda tutilgan ijtimoiy xavfli qilmishni aybli tarzda sodir etgan va jinoiy javobgarlikka tortilishi mumkin bo‘lgan shaxs.`,
+        mandatory: `3 zaruriy element: (1) Jismoniy shaxs (faqat inson); (2) Aqli rasolik; (3) JKda belgilangan yoshga yetganlik.`,
+        facultative: `Maxsus subyekt belgilari (masalan, JK 206-modda bo‘yicha davlat organi yoki tashkiloti mansabdor shaxsi, harbiy xizmatchi va h.k.).`,
+        distinction: `Yuridik shaxslar JK bo‘yicha jinoyat subyekti bo‘la olmaydi. Uchta zaruriy belgidan bittasi bo‘lmasa, tarkib mavjud emas.`
+      },
+      subyektiv: {
+        code: `04 · Subyektiv tomon`,
+        title: `Jinoyatning subyektiv tomoni`,
+        status: `Zaruriy unsur`,
+        definition: `Aybdorning o‘zi sodir etgan ijtimoiy xavfli qilmishiga va uning oqibatlariga nisbatan ichki ruhiy munosabati.`,
+        mandatory: `Ayb (to‘g‘ri qasd, egri qasd yoki ehtiyotsizlik shakllari).`,
+        facultative: `Motiv (ichki turtki), maqsad (ko‘zlangan natija) va his-tuyg‘u (masalan, JK 98 va 106-moddalardagi kuchli ruhiy hayajonlanish holati).`,
+        distinction: `To‘g‘ri qasdda subyektning irodasi oqibatlarga nisbatan faol pozitsiyani egallagani bois ijtimoiy xavf darajasi egri qasdga nisbatan ancha yuqori baholanadi.`
+      }
+    };
+
+    const TARKIB_TYPES = {
+      moddiy: {
+        title: `Moddiy tarkibli jinoyatlar`,
+        body: `Obyektiv tomonning zaruriy belgisi sifatida nafaqat qilmish, balki <strong>ijtimoiy xavfli oqibat</strong> va sababiy bog‘lanish ham talab etiladi. Jinoyat aynan oqibat yuz bergan paytdan tamom bo‘lgan hisoblanadi. Masalan, JK 173-moddasi bo‘yicha o‘zganing mulkini qasddan nobud qilish yoki ancha miqdorda zarar yetkazish.`
+      },
+      formal: {
+        title: `Formal tarkibli jinoyatlar`,
+        body: `Obyektiv tomon ijtimoiy xavfli oqibat yuz berishini talab qilmaydi; qonunda ko‘rsatilgan <strong>qilmish (harakat yoki harakatsizlik)ning o‘zi</strong> sodir etilgan paytdan jinoyat yuridik jihatdan tamomlangan hisoblanadi.`
+      },
+      kesik: {
+        title: `Kesik tarkibli jinoyatlar`,
+        body: `Qilmishning o‘ta yuqori ijtimoiy xavfini inobatga olgan holda, qonun chiqaruvchi yuridik tamomlanish vaqtini oldingi bosqichga suradi. Masalan, <strong>bosqinchilik (JK 164-modda)</strong>da hujum qilishning o‘zi tamom bo‘lgan jinoyat tarkibini ifodalaydi; shu bois unda suiqasd qilish bosqichi mavjud bo‘lmaydi.`
+      },
+      daraja: {
+        title: `Asosiy, yengillashtiruvchi va og‘irlashtiruvchi tarkiblar`,
+        body: `<strong>Asosiy tarkib</strong> — barcha turdosh jinoyatlar uchun xos belgilar (JK 97-m. 1-q. qasddan odam o‘ldirish). <strong>Yengillashtiruvchi tarkib</strong> — JK 98–101-moddalari (kuchli ruhiy hayajonlanishda yoki onaning o‘z chaqalog‘ini o‘ldirishi). <strong>Og‘irlashtiruvchi tarkib</strong> — xavfni oshiruvchi belgilar (JK 97-m. 2-q., JK 255-2-m. 2-q. takroran yoki guruh bo‘lib).`
+      }
+    };
+
+    const STAGE_MODES = {
+      direct_material: {
+        stages: [
+          { id: `niyat`, num: `1-bosqich`, name: `Qasdning namoyon bo‘lishi`, badge: `Jinoiy javobgarlik yo‘q`, badgeClass: `exempt`, excluded: false, desc: `Shaxsning jinoiy maqsadi og‘zaki so‘z yoki yozma ravishda oshkor etilishi. Biroq hali uni amalga oshirish uchun faktik harakatlar boshlanmagani sababli bu bosqich uchun jinoiy javobgarlik belgilanmagan.` },
+          { id: `tayyor`, num: `2-bosqich`, name: `Tayyorgarlik ko‘rish`, badge: `Tamom bo‘lmagan jinoyat`, badgeClass: `punishable`, excluded: false, desc: `Jinoyat quroli yoki vositalarini izlash, tayyorlash, moslashtirish, sheriklarni topish, til biriktirish va sharoit yaratish. Obyektga bevosita tajovuz hali yo‘q, lekin qasddan sharoit yaratilgan va shaxsga bog‘liq bo‘lmagan holda to‘xtatilgan.` },
+          { id: `suiqasd`, num: `3-bosqich`, name: `Jinoyatga suiqasd`, badge: `Tamom bo‘lmagan jinoyat`, badgeClass: `punishable`, excluded: false, desc: `JK Maxsus qismi dispozitsiyasida ko‘zda tutilgan harakatlarni bevosita boshlash (obyektga tajovuz), ammo shaxsning o‘ziga bog‘liq bo‘lmagan holatlar tufayli jinoyat oxiriga yetkazilmay qolishi.` },
+          { id: `tamom`, num: `4-bosqich`, name: `Tamom bo‘lgan jinoyat`, badge: `To‘liq tarkib`, badgeClass: `punishable`, excluded: false, desc: `Sodir etilgan qilmishda konkret jinoyat tarkibining qonunda nazarda tutilgan barcha belgilari mavjud bo‘lishi (moddiy tarkibda oqibat yuz berishi, formalda qilmish bajarilishi).` }
+        ]
+      },
+      kesik: {
+        stages: [
+          { id: `niyat`, num: `1-bosqich`, name: `Qasdning namoyon bo‘lishi`, badge: `Jinoiy javobgarlik yo‘q`, badgeClass: `exempt`, excluded: false, desc: `Faqat niyatni og‘zaki yoki yozma bildirish hali jinoyat tarkibini hosil qilmaydi.` },
+          { id: `tayyor`, num: `2-bosqich`, name: `Tayyorgarlik ko‘rish`, badge: `Tamom bo‘lmagan jinoyat`, badgeClass: `punishable`, excluded: false, desc: `Masalan, bosqinchilik uchun qurol tayyorlash yoki guruh bilan til biriktirish bosqichida qo‘lga olinish.` },
+          { id: `suiqasd`, num: `3-bosqich`, name: `Suiqasd bosqichi`, badge: `Kesik tarkibda mavjud emas`, badgeClass: `na`, excluded: true, desc: `Kesik tarkibli jinoyatlarda (masalan, JK 164-m. bosqinchilik) suiqasd qilish imkoni yo‘q, chunki hujum qilishning o‘zi allaqachon tamom bo‘lgan jinoyat tarkibini ifodalaydi.` },
+          { id: `tamom`, num: `4-bosqich`, name: `Tamom bo‘lgan jinoyat`, badge: `Hujum bilan tamomlanadi`, badgeClass: `punishable`, excluded: false, desc: `Qonun chiqaruvchi yuridik tamomlanish vaqtini oldingi bosqichga (hujum boshlanishi paytiga) ko‘chirgan.` }
+        ]
+      },
+      negligent: {
+        stages: [
+          { id: `niyat`, num: `1-bosqich`, name: `Qasdning namoyon bo‘lishi`, badge: `Mavjud emas`, badgeClass: `na`, excluded: true, desc: `Ehtiyotsizlik jinoyatlarida jinoiy natijaga yo‘naltirilgan qasd mavjud bo‘lmaydi.` },
+          { id: `tayyor`, num: `2-bosqich`, name: `Tayyorgarlik ko‘rish`, badge: `Mavjud emas`, badgeClass: `na`, excluded: true, desc: `Shaxsning irodasi jinoiy oqibatni keltirib chiqarishga yo‘naltirilmagani sababli tayyorgarlik bosqichi mavjud bo‘lmaydi.` },
+          { id: `suiqasd`, num: `3-bosqich`, name: `Suiqasd bosqichi`, badge: `Mavjud emas`, badgeClass: `na`, excluded: true, desc: `Ehtiyotsizlik orqasida sodir etilgan jinoyatga suiqasd qilish yuridik jihatdan imkonsiz.` },
+          { id: `tamom`, num: `4-bosqich`, name: `Tamom bo‘lgan jinoyat`, badge: `Oqibat bilan tamomlanadi`, badgeClass: `punishable`, excluded: false, desc: `Ehtiyotsizlik jinoyati faqat qonunda ko‘rsatilgan ijtimoiy xavfli oqibat yuz bergan taqdirdagina tamom bo‘lgan jinoyat sifatida javobgarlikka sabab bo‘ladi.` }
+        ]
+      },
+      omission: {
+        stages: [
+          { id: `niyat`, num: `1-bosqich`, name: `Qasdning namoyon bo‘lishi`, badge: `Jinoiy javobgarlik yo‘q`, badgeClass: `exempt`, excluded: false, desc: `Majburiyatni bajarmaslik niyati bildirilgan bo‘lsa-da, hali ijro muddati o‘tmagan bo‘lsa javobgarlik yo‘q.` },
+          { id: `tayyor`, num: `2-bosqich`, name: `Tayyorgarlik ko‘rish`, badge: `Mavjud emas`, badgeClass: `na`, excluded: true, desc: `Ijtimoiy xavfli qilmish harakatsizlik bilan sodir etilganda jinoyatga tayyorgarlik ko‘rish umuman mumkin emas.` },
+          { id: `suiqasd`, num: `3-bosqich`, name: `Suiqasd bosqichi`, badge: `Cheklangan hollarda`, badgeClass: `punishable`, excluded: false, desc: `Shaxs o‘z majburiyatini qasddan bajarmayotgan, lekin kutilgan oqibat tashqi aralashuv tufayli yuz bermagan holatlarda yuzaga kelishi mumkin.` },
+          { id: `tamom`, num: `4-bosqich`, name: `Tamom bo‘lgan jinoyat`, badge: `To‘liq tarkib`, badgeClass: `punishable`, excluded: false, desc: `Majburiy harakatni bajarmaslik oqibatida tarkibning barcha belgilari to‘liq ro‘yobga chiqishi.` }
+        ]
+      }
+    };
+
+    const KAZUS_DATA = [
+      {
+        id: `k1`,
+        label: `1-kazus · Tabiiy xavf va uchinchi shaxs mulki`,
+        title: `Toshqin xavfini to‘sish uchun qo‘shni omboridagi qoplardan foydalanish`,
+        scenario: `Kuchli sel oqimi mahalladagi elektr podstansiyasi va aholi uylarini bosish xavfini tug‘dirdi. Boshqa hech qanday to‘siq qo‘yish imkoni bo‘lmagan vaziyatda fuqaro A. qo‘shni tadbirkorga tegishli ombor qulfini buzib, 12 million so‘mlik qum va g‘alla qoplari bilan sel yo‘lini to‘sdi va 300 million so‘mlik zarar hamda insonlar hayotiga tahdidning oldini oldi.`,
+        options: [
+          { id: `a`, text: `Zaruriy mudofaa holati — chunki A. o‘zgalar hayotini himoya qildi` },
+          { id: `b`, text: `Oxirgi zarurat — xavf real, boshqa chora yo‘q va yetkazilgan zarar oldi olinganidan kam` },
+          { id: `c`, text: `O‘zganing mulkini qasddan nobud qilish (JK 173-modda)` }
+        ],
+        correct: `b`,
+        explanation: `Bu klassik <strong>oxirgi zarurat</strong> holatidir. Xavf manbasi tabiiy ofat (sel), zarar tajovuzchiga emas, uchinchi shaxsga (tadbirkorga) yetkazilgan, boshqa chora mavjud bo‘lmagan (oxirgi chora) va yetkazilgan zarar (12 mln) oldi olingan zarardan (300 mln va hayot) ancha kam. Qilmish qonuniy deb topiladi.`
+      },
+      {
+        id: `k2`,
+        label: `2-kazus · Zarar nisbatining buzilishi`,
+        title: `Kichik mulkiy xavfni bartaraf etish uchun qimmatroq mulkni yo‘q qilish`,
+        scenario: `Avtoturargohda kichik yong‘in chiqib, qiymati 8 million so‘mlik eski motosiklga tahdid soldi. Haydovchi B. yong‘in o‘chirish vositasini izlab ko‘rmasdan va boshqa choralar mavjud bo‘la turib, o‘t yo‘lini to‘sish bahonasida uchinchi shaxsga tegishli 180 million so‘mlik yangi avtomobilni chuqurga itarib yubordi va uni yaroqsiz holga keltirdi.`,
+        options: [
+          { id: `a`, text: `To‘liq oxirgi zarurat — qilmish qonuniy va javobgarlik yo‘q` },
+          { id: `b`, text: `Oxirgi zarurat chegarasidan chetga chiqish — zarar oldi olinganidan katta va boshqa chora bo‘lgan` },
+          { id: `c`, text: `Zaruriy mudofaa chegarasidan chetga chiqish` }
+        ],
+        correct: `b`,
+        explanation: `Oxirgi zarurat qonuniy bo‘lishi uchun yetkazilgan zarar oldi olinganidan <strong>har doim kam</strong> bo‘lishi hamda <strong>oxirgi chora</strong> sharti bajarilishi lozim. Bu yerda 180 mln so‘mlik zarar 8 mln so‘mlik xavfdan katta. Bu holat oxirgi zarurat chegarasidan chetga chiqish sifatida baholanadi (JK 55-m. «e» bandi bo‘yicha yengillashtiruvchi holat).`
+      },
+      {
+        id: `k3`,
+        label: `3-kazus · Kesik tarkib va bosqichlar`,
+        title: `Bosqinchilikda hujum boshlangan zahoti qo‘lga tushish`,
+        scenario: `Shaxs D. o‘zganing mulkini egallash maqsadida pichoq bilan qurollanib, do‘kon sotuvchisiga hujum qildi, biroq kassa yoniga yetib ulgurmasdan, hech qanday pul ololmagan holda qo‘riqlash xizmati tomonidan ushlandi.`,
+        options: [
+          { id: `a`, text: `Bosqinchilikka suiqasd — chunki mulk hali qo‘lga kiritilmadi` },
+          { id: `b`, text: `Bosqinchilikka tayyorgarlik — chunki harakat oxiriga yetmadi` },
+          { id: `c`, text: `Tamom bo‘lgan bosqinchilik jinoyati (JK 164-modda) — kesik tarkib qoidasi` }
+        ],
+        correct: `c`,
+        explanation: `JK 164-moddasidagi bosqinchilik <strong>kesik tarkibli jinoyatdir</strong>. Qilmishning o‘ta yuqori ijtimoiy xavfi sababli qonun chiqaruvchi yuridik tamomlanish vaqtini hujum boshlanishi paytiga surgan. Hujum qilishning o‘zi tamom bo‘lgan jinoyat tarkibini tashkil etadi; shu bois bosqinchilikda suiqasd bosqichi mavjud bo‘lmaydi.`
+      },
+      {
+        id: `k4`,
+        label: `4-kazus · Yagona qasd vs Takroran jinoyat`,
+        title: `Besh kunda besh marta qismlarga bo‘lib amalga oshirilgan o‘zlashtirish`,
+        scenario: `Korxona omboriga mas’ul xodim E. boshidanoq umumiy 50 million so‘mlik mahsulotni yashirincha chiqarib sotishni maqsad qilib, sezdirmaslik uchun besh kun davomida har kuni 10 million so‘mlikdan bir xil usulda olib chiqib ketdi.`,
+        options: [
+          { id: `a`, text: `Takroran jinoyat — chunki harakat besh kun alohida sodir etilgan` },
+          { id: `b`, text: `Davomli jinoyat — yagona qasd va umumiy maqsad bilan qamrab olingani uchun takroran hisoblanmaydi` },
+          { id: `c`, text: `Xavfli retsidiv jinoyat` }
+        ],
+        correct: `b`,
+        explanation: `9-mavzu qoidalariga ko‘ra, umumiy qasd bilan qamrab olingan va yagona maqsadga yo‘naltirilgan bir-biriga o‘xshash bir necha jinoiy qilmishlar <strong>davomli jinoyat</strong>ni tashkil qiladi va <strong>takroran sodir etilgan deb topilmaydi</strong>.`
+      },
+      {
+        id: `k5`,
+        label: `5-kazus · Jinoyatga daxldorlik`,
+        title: `Jinoyat sodir etilgandan keyin oldindan va’da qilinmagan yashirish`,
+        scenario: `Fuqaro K. jinoyat sodir etilganidan so‘ng do‘sti L.ning uyiga kelib, bo‘lgan voqeani aytib berdi va jinoyat qurolini yashirib qo‘yishni iltimos qildi. L. jinoyat sodir etilishidan oldin bundan xabardor bo‘lmagan va oldindan yordam va’da qilmagan bo‘lsa-da, qurolni hovlisiga ko‘mib qo‘ydi.`,
+        options: [
+          { id: `a`, text: `L. jinoyatda yordam beruvchi (ishtirokchi) hisoblanadi` },
+          { id: `b`, text: `L.ning harakati ishtirokchilik emas, balki jinoyatga daxldorlik hisoblanadi` },
+          { id: `c`, text: `L. jinoyat tashkilotchisi sifatida javobgar bo‘ladi` }
+        ],
+        correct: `b`,
+        explanation: `Jinoiy natija yuzaga kelgandan keyin sodir etilgan harakatlar (oldindan va’da qilinmagan yashirish, xabar bermaslik, yo‘l qo‘yish) <strong>ishtirokchilik deb tan olinmaydi</strong>, chunki ular zararli oqibatlar kelib chiqishiga sababiy jihatdan shart-sharoit yaratmagan. Bu <strong>jinoyatga daxldorlik</strong> turini tashkil etadi.`
+      }
+    ];
+
+    /* State variables */
+    let activePrincipleId = `qonuniylik`;
+    let activeMultiplicityId = `davomli`;
+    let activePillarId = `obyekt`;
+    let activeStageIdx = 1;
+    let activeKazusIdx = 0;
+    const kazusAnswers = {};
+
+    /* ================================================================
+       MODULE 1: JURISDICTION TESTER (JK 11-12)
+       ================================================================ */
+    function evaluateJurisdiction() {
+      const placeEl = document.getElementById(`jur-place`);
+      const personEl = document.getElementById(`jur-person`);
+      const dualEl = document.getElementById(`jur-dual`);
+      const outEl = document.getElementById(`jur-result`);
+      if (!placeEl || !personEl || !dualEl || !outEl) return;
+
+      const place = placeEl.value;
+      const person = personEl.value;
+      const dual = dualEl.value;
+
+      let title = ``;
+      let body = ``;
+      let statusClass = `is-valid`;
+
+      if (person === `diplomat` && (place === `uzb` || place === `abroad_start`)) {
+        title = `Xalqaro huquq normalari qo‘llaniladi (JK 11-modda oxirgi qismi)`;
+        body = `Amaldagi qonunlar, xalqaro shartnomalar yoki bitimlarga muvofiq diplomatik immunitetga ega chet el fuqarolarining javobgarligi O‘zbekiston sudlariga tegishli bo‘lmasa, masala xalqaro huquq normalariga muvofiq hal qilinadi.`;
+        statusClass = `is-invalid`;
+      } else if (place === `uzb`) {
+        title = `JK 11-moddasi 1-qismi: Hududiy prinsip bo‘yicha JK qo‘llaniladi`;
+        body = `O‘zbekiston hududida (shu jumladan chet eldagi elchixona va diplomatik vakolatxonalarning eksterritorial hududida) jinoyat sodir etgan barcha shaxslar, fuqaroligidan qat’i nazar, O‘zbekiston Respublikasi Jinoyat kodeksi bo‘yicha javobgarlikka tortiladi.`;
+      } else if (place === `vessel`) {
+        title = `JK 11-moddasi: Bayroq / ro‘yxatga olingan port prinsipi`;
+        body = `O‘zbekiston bayrog‘i ostidagi yoki O‘zbekiston portida ro‘yxatga olingan havo, dengiz yoxud daryo kemasida chet el davlati hududi hisoblanmagan joyda sodir etilgan jinoyat uchun shaxs O‘zbekiston JK bo‘yicha javobgarlikka tortiladi.`;
+      } else if (place === `abroad_start`) {
+        title = `JK 11-moddasi 2-qismi «b» bandi: O‘zbekistonda sodir etilgan deb topiladi`;
+        body = `Qilmish O‘zbekiston hududidan tashqarida sodir etilib, jinoiy oqibati O‘zbekiston hududida yuz bergan bo‘lsa (yoki aksincha), u O‘zbekiston hududida sodir etilgan jinoyat deb topiladi va JK bo‘yicha javobgarlik vujudga keladi.`;
+      } else {
+        if (person === `foreigner`) {
+          title = `JK 11–12-moddalar: Umumiy hududiy va fuqarolik asoslari qo‘llanilmaydi`;
+          body = `Xorijiy davlat hududida chet el fuqarosi tomonidan sodir etilgan qilmish O‘zbekiston hududiy yurisdiksiyasiga kirmaydi (faqat xalqaro shartnomalar yoki JKda maxsus nazarda tutilgan universal hollardan tashqari).`;
+          statusClass = `is-invalid`;
+        } else if (dual === `yes`) {
+          title = `JK 12-moddasi: Fuqarolik prinsipi — ikki tomonlama jinoiylik sharti bajarilgan`;
+          body = `O‘zbekiston fuqarosi yoki doimiy yashovchi fuqaroligi bo‘lmagan shaxs chet davlat hududida sodir etgan qilmishi ham o‘sha davlat qonunida, ham O‘zbekiston JKda jinoyat deb baholangani uchun O‘zbekiston JK bo‘yicha javobgarlikka tortiladi.`;
+        } else {
+          title = `JK 12-moddasi: Ikki tomonlama jinoiylik sharti mavjud emas`;
+          body = `Fuqarolik prinsipi qo‘llanilishi uchun qilmish sodir etilgan davlat hududida ham jinoiy javobgarlik belgilangan bo‘lishi talab etiladi. Mazkur shart bo‘lmaganda shaxsni JK bo‘yicha javobgarlikka tortish asoslari vujudga kelmaydi.`;
+          statusClass = `is-invalid`;
+        }
+      }
+
+      outEl.className = `ruling-output ${statusClass}`;
+      outEl.innerHTML = `<p class="ruling-headline">${title}</p><p class="ruling-body">${body}</p>`;
+    }
+
+    /* ================================================================
+       MODULE 2: 7 PRINCIPLES MATRIX
+       ================================================================ */
+    function renderPrinciplesList() {
+      const listEl = document.getElementById(`principle-buttons`);
+      if (!listEl) return;
+      listEl.innerHTML = PRINCIPLES_DATA.map((p) => {
+        const isActive = p.id === activePrincipleId;
+        return `
+          <button type="button" class="principle-btn" aria-pressed="${isActive}" onclick="selectPrinciple('${p.id}')">
+            <span class="principle-num">${p.num}</span>
+            <span class="principle-name">${p.title}</span>
+            <span class="stamp-tag" style="margin-bottom:0;">${p.article}</span>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function selectPrinciple(id) {
+      activePrincipleId = id;
+      renderPrinciplesList();
+      renderPrincipleDetail();
+    }
+
+    function renderPrincipleDetail() {
+      const detailEl = document.getElementById(`principle-detail`);
+      if (!detailEl) return;
+      const p = PRINCIPLES_DATA.find((item) => item.id === activePrincipleId);
+      if (!p) return;
+
+      detailEl.innerHTML = `
+        <span class="stamp-tag">${p.article} · ${p.num}-prinsip</span>
+        <h3>${p.title}</h3>
+        <p class="principle-latin">${p.latin}</p>
+        <p style="font-weight:600; margin: 0 0 var(--space-sm) 0;">${p.summary}</p>
+        <p style="margin: 0; color: var(--on-surface-variant);">${p.details}</p>
+        <div class="detail-metrics">
+          <div>
+            <p class="figure-label">Qo‘llanish doirasi</p>
+            <p style="margin:0; font-size:0.9rem;">${p.scope}</p>
+          </div>
+          <div>
+            <p class="figure-label">Huquqiy kafolat</p>
+            <p style="margin:0; font-size:0.9rem;">${p.guard}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ================================================================
+       MODULE 3: MULTIPLICITY OF CRIMES
+       ================================================================ */
+    function renderMultiplicityTabs() {
+      const wrap = document.getElementById(`multiplicity-tabs`);
+      if (!wrap) return;
+      const keys = Object.keys(MULTIPLICITY_DATA);
+      wrap.innerHTML = keys.map((key) => {
+        const item = MULTIPLICITY_DATA[key];
+        const active = key === activeMultiplicityId;
+        return `<button type="button" class="btn-secondary tab-btn" aria-pressed="${active}" onclick="selectMultiplicity('${key}')">${item.title}</button>`;
+      }).join(``);
+    }
+
+    function selectMultiplicity(key) {
+      activeMultiplicityId = key;
+      renderMultiplicityTabs();
+      renderMultiplicityDetail();
+    }
+
+    function renderMultiplicityDetail() {
+      const box = document.getElementById(`multiplicity-detail`);
+      if (!box) return;
+      const item = MULTIPLICITY_DATA[activeMultiplicityId];
+      if (!item) return;
+      const isSingle = activeMultiplicityId === `davomli` || activeMultiplicityId === `uzoqqa`;
+      box.className = `ruling-output ${isSingle ? `is-valid` : ``}`;
+      box.innerHTML = `
+        <span class="stamp-tag ${isSingle ? `green` : ``}">${item.tag}</span>
+        <p class="ruling-headline">${item.title}</p>
+        <p class="ruling-body" style="margin-bottom: var(--space-sm);">${item.body}</p>
+        <p class="ruling-body" style="color: var(--on-surface);"><strong>${item.example}</strong></p>
+      `;
+    }
+
+    /* ================================================================
+       MODULE 4: JINOYAT TARKIBI 4-PILLAR LAB
+       ================================================================ */
+    function renderTarkibPillars() {
+      const container = document.getElementById(`tarkib-pillars`);
+      if (!container) return;
+
+      const chkMap = {
+        obyekt: document.getElementById(`chk-object`) ? document.getElementById(`chk-object`).checked : true,
+        obyektiv: document.getElementById(`chk-causal`) ? document.getElementById(`chk-causal`).checked : true,
+        subyekt: document.getElementById(`chk-subject`) ? document.getElementById(`chk-subject`).checked : true,
+        subyektiv: document.getElementById(`chk-guilt`) ? document.getElementById(`chk-guilt`).checked : true
+      };
+
+      const keys = Object.keys(PILLARS_DATA);
+      container.innerHTML = keys.map((key) => {
+        const p = PILLARS_DATA[key];
+        const isActive = key === activePillarId;
+        const isOk = chkMap[key];
+        return `
+          <button type="button" class="pillar-card ${!isOk ? `is-broken` : ``}" aria-pressed="${isActive}" onclick="selectPillar('${key}')">
+            <span class="pillar-code">${p.code}</span>
+            <span class="pillar-title">${p.title}</span>
+            <span class="pillar-status">${isOk ? p.status : `Belgisi mavjud emas`}</span>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function selectPillar(key) {
+      activePillarId = key;
+      renderTarkibPillars();
+      renderPillarInspector();
+    }
+
+    function renderPillarInspector() {
+      const box = document.getElementById(`pillar-inspector`);
+      if (!box) return;
+      const p = PILLARS_DATA[activePillarId];
+      if (!p) return;
+
+      box.innerHTML = `
+        <p class="figure-label">${p.code}</p>
+        <h4 style="font-family:var(--font-headline); font-weight:700; font-size:1.25rem; margin:0 0 var(--space-sm) 0;">${p.title}</h4>
+        <p style="margin:0 0 var(--space-md) 0; font-size:0.9375rem;">${p.definition}</p>
+        <div style="border-top:var(--hairline); padding-top:var(--space-sm); margin-bottom:var(--space-sm);">
+          <p class="figure-label">Zaruriy belgilar</p>
+          <p style="margin:0; font-size:0.9rem; color:var(--on-surface);">${p.mandatory}</p>
+        </div>
+        <div style="border-top:var(--hairline); padding-top:var(--space-sm); margin-bottom:var(--space-sm);">
+          <p class="figure-label">Fakultativ belgilar</p>
+          <p style="margin:0; font-size:0.9rem; color:var(--on-surface-variant);">${p.facultative}</p>
+        </div>
+        <div style="border-top:var(--hairline); padding-top:var(--space-sm);">
+          <p class="figure-label">Amaliy farqlash mezoni</p>
+          <p style="margin:0; font-size:0.9rem; color:var(--tertiary);">${p.distinction}</p>
+        </div>
+      `;
+    }
+
+    function evaluateTarkibIntegrity() {
+      const obj = document.getElementById(`chk-object`);
+      const cau = document.getElementById(`chk-causal`);
+      const sub = document.getElementById(`chk-subject`);
+      const gui = document.getElementById(`chk-guilt`);
+      const out = document.getElementById(`tarkib-verdict`);
+      if (!obj || !cau || !sub || !gui || !out) return;
+
+      renderTarkibPillars();
+
+      const missing = [];
+      if (!obj.checked) missing.push(`obyekt`);
+      if (!cau.checked) missing.push(`obyektiv tomon / sababiy bog‘lanish`);
+      if (!sub.checked) missing.push(`subyekt (JK 17-m.)`);
+      if (!gui.checked) missing.push(`subyektiv tomon (ayb)`);
+
+      if (missing.length === 0) {
+        out.className = `ruling-output is-valid`;
+        out.innerHTML = `
+          <p class="ruling-headline">Jinoyat tarkibi to‘liq — JK 10 va 16-moddalar</p>
+          <p class="ruling-body">To‘rtta unsur va ularning zaruriy belgilari mavjud. Shaxs jinoiy javobgarlikka tortilishining yagona huquqiy asosi vujudga kelgan.</p>
+        `;
+      } else {
+        out.className = `ruling-output is-invalid`;
+        out.innerHTML = `
+          <p class="ruling-headline">Jinoyat tarkibi mavjud emas — Jinoiy javobgarlik istisno etiladi</p>
+          <p class="ruling-body">Yetishmayotgan unsur(lar): <strong>${missing.join(`, `)}</strong>. JK 16-moddasiga muvofiq barcha alomatlar majmui bo‘lmagani uchun qilmishda jinoyat tarkibi mavjud emas.</p>
+        `;
+      }
+    }
+
+    function selectTarkibType(key) {
+      const btns = document.querySelectorAll(`#tarkib-type-btns .tab-btn`);
+      btns.forEach((b) => {
+        b.setAttribute(`aria-pressed`, b.dataset.ttype === key ? `true` : `false`);
+      });
+      const out = document.getElementById(`tarkib-type-output`);
+      const item = TARKIB_TYPES[key];
+      if (!out || !item) return;
+      out.innerHTML = `<p class="ruling-headline">${item.title}</p><p class="ruling-body">${item.body}</p>`;
+    }
+
+    /* ================================================================
+       MODULE 5: STAGES OF CRIME SIMULATOR
+       ================================================================ */
+    function updateStageSimulation() {
+      const modeEl = document.getElementById(`stage-mode`);
+      const trackEl = document.getElementById(`stages-track`);
+      if (!modeEl || !trackEl) return;
+
+      const mode = STAGE_MODES[modeEl.value];
+      if (!mode) return;
+
+      trackEl.innerHTML = mode.stages.map((st, idx) => {
+        const isActive = idx === activeStageIdx;
+        return `
+          <button type="button" class="stage-node ${st.excluded ? `is-excluded` : ``}" aria-pressed="${isActive}" onclick="selectStage(${idx})">
+            <span class="figure-label" style="margin:0;">${st.num}</span>
+            <span style="font-family:var(--font-headline); font-weight:700; font-size:1.05rem; margin:var(--space-xs) 0;">${st.name}</span>
+            <span class="stage-badge ${st.badgeClass}">${st.badge}</span>
+          </button>
+        `;
+      }).join(``);
+
+      renderStageDetail();
+    }
+
+    function selectStage(idx) {
+      activeStageIdx = idx;
+      updateStageSimulation();
+    }
+
+    function renderStageDetail() {
+      const modeEl = document.getElementById(`stage-mode`);
+      const detailEl = document.getElementById(`stage-detail`);
+      if (!modeEl || !detailEl) return;
+      const mode = STAGE_MODES[modeEl.value];
+      if (!mode) return;
+      const st = mode.stages[activeStageIdx];
+      if (!st) return;
+
+      detailEl.className = `ruling-output ${st.excluded ? `is-invalid` : st.badgeClass === `exempt` ? `is-valid` : ``}`;
+      detailEl.innerHTML = `
+        <span class="stamp-tag">${st.num} · ${st.badge}</span>
+        <p class="ruling-headline">${st.name}</p>
+        <p class="ruling-body">${st.desc}</p>
+      `;
+    }
+
+    /* ================================================================
+       MODULE 6: KAZUS DIAGNOSTIC ANALYZER
+       ================================================================ */
+    function renderKazusTabs() {
+      const tabsEl = document.getElementById(`kazus-tabs`);
+      const scoreEl = document.getElementById(`kazus-score-badge`);
+      if (!tabsEl) return;
+
+      tabsEl.innerHTML = KAZUS_DATA.map((k, idx) => {
+        const active = idx === activeKazusIdx;
+        const ans = kazusAnswers[k.id];
+        const mark = ans ? (ans === k.correct ? ` · To‘g‘ri` : ` · Qayta ko‘ring`) : ``;
+        return `<button type="button" class="btn-secondary tab-btn" aria-pressed="${active}" onclick="selectKazus(${idx})">${idx + 1}-kazus${mark}</button>`;
+      }).join(``);
+
+      if (scoreEl) {
+        const correctCount = KAZUS_DATA.filter((k) => kazusAnswers[k.id] === k.correct).length;
+        const answeredCount = Object.keys(kazusAnswers).length;
+        scoreEl.textContent = `Natija: ${correctCount} / ${KAZUS_DATA.length} to‘g‘ri (${answeredCount} tahlil qilindi)`;
+      }
+    }
+
+    function selectKazus(idx) {
+      activeKazusIdx = idx;
+      renderKazusTabs();
+      renderKazusStage();
+    }
+
+    function answerKazus(optId) {
+      const k = KAZUS_DATA[activeKazusIdx];
+      if (!k) return;
+      kazusAnswers[k.id] = optId;
+      renderKazusTabs();
+      renderKazusStage();
+    }
+
+    function renderKazusStage() {
+      const stageEl = document.getElementById(`kazus-stage`);
+      if (!stageEl) return;
+      const k = KAZUS_DATA[activeKazusIdx];
+      if (!k) return;
+
+      const userChoice = kazusAnswers[k.id];
+      const optionsHtml = k.options.map((opt) => {
+        let cls = `kazus-opt-btn`;
+        let badge = ``;
+        if (userChoice) {
+          if (opt.id === k.correct) {
+            cls += ` selected-correct`;
+            badge = `<span class="stamp-tag green" style="margin:0;">To‘g‘ri yechim</span>`;
+          } else if (opt.id === userChoice) {
+            cls += ` selected-wrong`;
+            badge = `<span class="stamp-tag error" style="margin:0;">Xato tanlov</span>`;
+          }
+        }
+        return `
+          <button type="button" class="${cls}" onclick="answerKazus('${opt.id}')">
+            <span><strong>${opt.id.toUpperCase()})</strong> ${opt.text}</span>
+            ${badge}
+          </button>
+        `;
+      }).join(``);
+
+      const feedbackHtml = userChoice ? `
+        <div class="ruling-output ${userChoice === k.correct ? `is-valid` : `is-invalid`}" style="margin-top: var(--space-md);">
+          <p class="ruling-headline">${userChoice === k.correct ? `To‘g‘ri huquqiy kvalifikatsiya` : `Qayta tahlil talab etiladi`}</p>
+          <p class="ruling-body">${k.explanation}</p>
+        </div>
+      ` : ``;
+
+      stageEl.innerHTML = `
+        <p class="figure-label" style="margin-top: var(--space-sm);">${k.label}</p>
+        <h4 style="font-family:var(--font-headline); font-weight:700; font-size:1.25rem; margin:0 0 var(--space-sm) 0;">${k.title}</h4>
+        <p style="margin:0 0 var(--space-md) 0; background:var(--background); padding:var(--space-md); border-left:2px solid var(--outline);">${k.scenario}</p>
+        <div class="kazus-options">${optionsHtml}</div>
+        ${feedbackHtml}
+      `;
+    }
+
+    /* ================================================================
+       INIT & SCROLL REVEAL
+       ================================================================ */
+    function initPage() {
+      evaluateJurisdiction();
+      renderPrinciplesList();
+      renderPrincipleDetail();
+      renderMultiplicityTabs();
+      renderMultiplicityDetail();
+      renderTarkibPillars();
+      renderPillarInspector();
+      evaluateTarkibIntegrity();
+      selectTarkibType(`moddiy`);
+      updateStageSimulation();
+      renderKazusTabs();
+      renderKazusStage();
+
+      if (`IntersectionObserver` in window) {
+        const obs = new IntersectionObserver((entries, observer) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add(`is-visible`);
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08 });
+
+        document.querySelectorAll(`.reveal-section`).forEach((sec) => obs.observe(sec));
+      } else {
+        document.querySelectorAll(`.reveal-section`).forEach((sec) => sec.classList.add(`is-visible`));
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initPage);
+  </script>
+</body>
+</html>
